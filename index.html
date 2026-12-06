@@ -12,7 +12,7 @@
    PICTURE: navy stage header with orange pill, round cards like the Wochenplan.
    COLOUR and TYPE: navy #0f527c, orange #f6b25e, cream boxes, one colour per round; Noto Sans bold.
    LAYOUT: one paper column, header, Wochenplan, round box, task cards, Show-Check. */
-:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0b1620);--paper:light-dark(#fff,#13222f);--ink:light-dark(#1d3550,#e8eef5);--mut:light-dark(#5a6f85,#9fb2c6);--line:light-dark(#d9dee5,#2a4258);--navy:#0f527c;--gold:#f6b25e;--cream:light-dark(#fff0d6,#2b2618);--cream2:light-dark(#fff6e8,#221f15);--ok:#2a9a78}
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0b1620);--paper:light-dark(#fff,#13222f);--ink:light-dark(#1d3550,#e8eef5);--mut:light-dark(#5a6f85,#9fb2c6);--line:light-dark(#d9dee5,#2a4258);--navy:#0f527c;--gold:#f6b25e;--cream:light-dark(#fff0d6,#2b2618);--cream2:light-dark(#fff6e8,#221f15);--ok:#1f7a5f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
@@ -157,7 +157,7 @@ h3.sec{font-size:17px;font-weight:800;margin:22px 0 10px;letter-spacing:.3px}
 
 <script>
 {
-const RC=['#1a8ac8','#e45866','#7b57c0','#2a9a78'];
+const RC=['#1673a8','#c93a4a','#7b57c0','#1f7a5f'];
 const ROUNDS=[
 {e:'🍕',t:'Gleichnamige Brüche',why:'Der Nenner zeigt die Größe der Teile. Bei gleichem Nenner sind die Teile gleich groß und können direkt zusammengezählt werden.',
  steps:['Prüfe: Beide Nenner sind gleich.','Addiere oder subtrahiere die Zähler.','Behalte den Nenner bei.','Kürze das Ergebnis, wenn möglich.'],
@@ -204,7 +204,7 @@ const st=id=>S.t[id]||(S.t[id]={s:0,tr:0,h:0,pts:0});
 let cur=0;
 
 const fr=s=>s.replace(/(\d+)\/(\d+)/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
-const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);const lcm=(a,b)=>a*b/gcd(a,b);
 const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];
 const CEL=['🎉','🥳','🌟','👏','✨','🏆','🎊'];const star='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="FILL"/></svg>';
 const medal=c=>`<svg viewBox="0 0 48 48"><path d="M16 2h6l4 14h-6zM32 2h-6l-4 14h6z" fill="${c}" opacity=".7"/><circle cx="24" cy="30" r="14" fill="${c}"/><circle cx="24" cy="30" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M24 24l1.8 3.8 4.2.4-3.2 2.8 1 4.1L24 33l-3.8 2.1 1-4.1-3.2-2.8 4.2-.4z" fill="#fff"/></svg>`;
@@ -215,12 +215,13 @@ function tabs(){
     const n=T.filter(t=>t.r===i&&st(t.id).s===1).length;
     return `<button class="pc" role="tab" aria-selected="${i===cur}" style="--c:${RC[i]}" data-r="${i}"><span class="rp">RUNDE ${i+1}</span><b>${r.e} ${r.t}</b><span class="cnt ${n===4?'full':''}">${n===4?'✓ ':''}${n}/4</span></button>`}).join('');
 }
-function stars(t){const x=st(t.id);const n=x.s===1?(x.pts>=10?3:2):0;return [0,1,2].map(i=>star.replace('FILL',i<n?'#f6b25e':'var(--line)')).join('')}
+function starCount(t){const x=st(t.id);return x.s===1?(x.pts>=10?3:2):0}
+function stars(t){const n=starCount(t);return [0,1,2].map(i=>star.replace('FILL',i<n?'#f6b25e':'var(--line)')).join('')}
 function taskHTML(t){
   const x=st(t.id),c=RC[t.r];
   const ph=t.int?'Schreibe nur die Zahl oben. Unten darf leer bleiben.':t.word?'Schreibe dein Ergebnis als Bruch.':(t.red?'Kürze das Ergebnis, wenn möglich.':'Schreibe dein Ergebnis als Bruch.');
   return `<article class="task ${x.s===1?'done':x.s===2?'shown':''}" id="t${t.id}"><div class="tn" style="background:${c}">${t.id}</div><div class="tb">
-  <div class="top"><div class="q ${t.word?'word':''}">${fr(t.q)}${t.word?'':' ='}</div><div class="stars" aria-label="Sterne">${stars(t)}</div></div>
+  <div class="top"><div class="q ${t.word?'word':''}">${fr(t.q)}${t.word?'':' ='}</div><div class="stars" role="img" aria-label="${starCount(t)} von 3 Sternen">${stars(t)}</div></div>
   ${x.s?'':`<div class="hint">${ph}</div><div class="ans"><div class="bruch"><input inputmode="numeric" maxlength="5" aria-label="Zähler" id="n${t.id}"><div class="bar"></div><input inputmode="numeric" maxlength="3" aria-label="Nenner" id="d${t.id}"></div>
    <button class="go" data-a="check" data-t="${t.id}">Prüfen</button>
    <button class="gh" data-a="tip" data-t="${t.id}">💡 Tipp</button>
@@ -243,9 +244,10 @@ function render(){
    <div class="cols"><div><div class="lbl">SO GEHST DU VOR</div><ol class="steps small">${r.steps.map((s,i)=>`<li><span class="n" style="background:${c}">${i+1}</span><span>${fr(s)}</span></li>`).join('')}</ol></div>
    <div class="ex small"><div class="lb" style="color:${c}">✏️ BEISPIEL</div>${r.ex.map(l=>`<div>${fr(l)}</div>`).join('')}</div></div>
    <div class="merke">${r.merke}</div></div>
-  ${T.filter(t=>t.r===cur).map(taskHTML).join('')}${summary(cur)}`;
+  ${T.filter(t=>t.r===cur).map(taskHTML).join('')}<div id="sum">${summary(cur)}</div>`;
   tabs();meter();rewards();
 }
+function refresh(id){const el=document.getElementById('t'+id);if(!el)return render();el.outerHTML=taskHTML(T[id-1]);document.getElementById('sum').innerHTML=summary(cur);tabs();meter();rewards()}
 function meter(){
   const p=total();document.getElementById('pts').textContent=p;
   document.getElementById('mfill').style.width=Math.min(100,p/160*100)+'%';
@@ -287,7 +289,7 @@ function diag(t,v){
   if(t.op==='+'||t.op==='-'){const z=t.op==='+'?a+c:a-c;
     if(b!==d&&eq(v,[z,b+d]))return 'Achtung: Die Nenner werden nicht zusammengezählt. Mach die Brüche zuerst gleichnamig.';
     if(b===d&&eq(v,[z,b+d]))return 'Achtung: Den Nenner behältst du bei. Nur die Zähler rechnen.';
-    if(b!==d&&(eq(v,[z,Math.max(b,d)])||eq(v,[z,b*d])))return 'Du hast den Nenner angepasst, aber den Zähler nicht mit erweitert. Zähler und Nenner immer mit derselben Zahl multiplizieren!';}
+    if(b!==d&&(eq(v,[z,Math.max(b,d)])||eq(v,[z,b*d])||eq(v,[z,lcm(b,d)])))return 'Du hast den Nenner angepasst, aber den Zähler nicht mit erweitert. Zähler und Nenner immer mit derselben Zahl multiplizieren!';}
   if(t.op==='*'&&b===1&&eq(v,[a*c,a*d]))return 'Denk daran: 4 = 4/1. Der Nenner von 4 ist 1, nicht 4.';
   if(t.op===':'){if(eq(v,[a*c,b*d]))return 'Du hast multipliziert, ohne den Kehrwert zu bilden. Dreh zuerst den zweiten Bruch um.';
     if(eq(v,[b*c,a*d]))return 'Fast! Du hast den ersten Bruch umgedreht. Nur der zweite Bruch wird umgedreht.';}
@@ -304,14 +306,14 @@ function check(id){
   const N=+n,D=d?+d:1,v=[N,D];
   if(eq(v,t.a)){
     if(gcd(N,D)>1&&D!==1)return msg(id,'info','<b>✂️ Richtig gerechnet!</b> Jetzt noch kürzen. Durch welche Zahl kannst du Zähler und Nenner teilen?');
-    x.s=1;x.pts=6+(x.tr===0&&x.h===0?4:0)+(x.tr>0?2:0);save();confetti();render();
+    x.s=1;x.pts=6+(x.tr===0&&x.h===0?4:0)+(x.tr>0?2:0);save();confetti();refresh(id);
     if(t.mix)msg(id,'good',fr(`<b>🎉 Richtig!</b> Profi-Tipp: Als gemischte Zahl ist ${N}/${D} = ${Math.floor(N/D)} ${N%D}/${D}.`));
     document.getElementById('t'+id).scrollIntoView({block:'nearest',behavior:'smooth'});return;
   }
   x.tr++;save();
   const dg=diag(t,v),enc=['🙂 Noch nicht ganz. Versuchen gehört dazu!','🔎 Fast! Fehler zeigen dir, wo du genauer hinschauen kannst.','💪 Bleib dran, du schaffst das!'][Math.min(x.tr-1,2)];
   const more=x.tr>=2?' Schau dir die Erklärung oben noch einmal an, oder öffne den Lösungsweg.':' Ein Tipp hilft dir weiter.';
-  render();document.getElementById('n'+id).value=n;document.getElementById('d'+id).value=d;
+  refresh(id);document.getElementById('n'+id).value=n;document.getElementById('d'+id).value=d;
   const el=document.getElementById('t'+id);el.classList.add('shake');
   msg(id,'try',`<b>${enc}</b> ${fr(dg)}${more}`);
 }
@@ -320,9 +322,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.r){cur=+b.dataset.r;render();document.querySelector('.rh').scrollIntoView({behavior:'smooth',block:'start'});return}
   const a=b.dataset.a,id=+b.dataset.t,x=id?st(id):null;
   if(a==='check')check(id);
-  else if(a==='tip'){const t=T[id-1],i=Math.min(x.h,1);x.h=Math.max(x.h,i+1);save();const k=[document.getElementById('n'+id).value,document.getElementById('d'+id).value];render();document.getElementById('n'+id).value=k[0];document.getElementById('d'+id).value=k[1];msg(id,'info','<b>💡 Tipp '+(i+1)+':</b> '+fr(t.tips[i]))}
-  else if(a==='way'){x.s=2;x.pts=0;save();render()}
-  else if(a==='redo'){S.t[id]={s:0,tr:0,h:0,pts:0};save();render();document.getElementById('n'+id).focus()}
+  else if(a==='tip'){const t=T[id-1],i=Math.min(x.h,1);x.h=Math.max(x.h,i+1);save();const k=[document.getElementById('n'+id).value,document.getElementById('d'+id).value];refresh(id);document.getElementById('n'+id).value=k[0];document.getElementById('d'+id).value=k[1];msg(id,'info','<b>💡 Tipp '+(i+1)+':</b> '+fr(t.tips[i]))}
+  else if(a==='way'){x.s=2;x.pts=0;save();refresh(id)}
+  else if(a==='redo'){S.t[id]={s:0,tr:0,h:0,pts:0};save();refresh(id);document.getElementById('n'+id).focus()}
   else if(a==='rround'){T.filter(t=>t.r===cur).forEach(t=>S.t[t.id]={s:0,tr:0,h:0,pts:0});save();render()}
   else if(a==='play')tune(+b.dataset.m);
 });
